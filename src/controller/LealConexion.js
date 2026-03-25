@@ -282,7 +282,7 @@ class LealConexion {
                 return console.log("no se pudo obtener los premios homologados")
             }
             const codigo_premio = premiosHomologados.data.premios.find(element => {
-                element.id_premio == id_premio
+                return element.id_premio == id_premio
             });
             const url = "/usu_historial_puntos/redimir_puntos"
             const body = {
