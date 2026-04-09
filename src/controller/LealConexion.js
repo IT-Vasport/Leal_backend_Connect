@@ -270,7 +270,7 @@ class LealConexion {
             return error;
         }
     }
-    cargarFactura = async (criterio, totalAcum, puntosAcum, nota, transaccion) => {
+    cargarFactura = async (criterio, totalAcum, nota, transaccion) => {
         try {
             let token = this.cache.get(this.TokenKey);
             if (!token) {
@@ -287,8 +287,7 @@ class LealConexion {
             const body = {
                 id_externo: "0",
                 criterio,
-                totalAcum: 0,
-                puntosAcum,
+                totalAcum,
                 nota,
                 transaccion,
             }
@@ -800,7 +799,7 @@ class LealConexion {
 
     L_cargarFactura = async (req, res) => {
         try {
-            const { criterio, totalAcum, puntosAcum, nota, transaccion } = req.body;
+            const { criterio, totalAcum, nota, transaccion } = req.body;
             const token = this.cache.get(this.TokenKey);
             const campoFaltante = []
             if (!token) {
@@ -813,9 +812,6 @@ class LealConexion {
                 if (!totalAcum) {
                     campoFaltante.push("totalAcum")
                 }
-                if (!puntosAcum) {
-                    campoFaltante.push("puntosAcum")
-                }
                 if (!transaccion) {
                     campoFaltante.push("transaccion")
                 }
@@ -824,7 +820,7 @@ class LealConexion {
                     parametros_Faltante: campoFaltante
                 });
             }
-            const data = await this.cargarFactura(criterio, totalAcum, puntosAcum, nota, transaccion);
+            const data = await this.cargarFactura(criterio, totalAcum, nota, transaccion);
             if (!data) {
                 return res.status(500).json({
                     message: "Error al cargar la factura",
