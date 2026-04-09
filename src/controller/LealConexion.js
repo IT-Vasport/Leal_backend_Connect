@@ -45,6 +45,7 @@ class LealConexion {
                 console.log("codigo: " + data.code)
                 console.log("Fuente error: ", data)
                 this.listaOutpotFall.push(data)
+                return data
                 throw new Error("Error desconocido");
             }
 
@@ -83,6 +84,7 @@ class LealConexion {
                 console.log("codigo: " + data.code)
                 console.log("Fuente error: ", data)
                 this.listaOutpotFall.push(data)
+                return data
                 throw new Error("Error desconocido");
             }
 
@@ -127,6 +129,7 @@ class LealConexion {
             } else {
                 console.log("codigo: " + data.code)
                 this.listaOutpotFall.push(data)
+                return data
             }
 
         } catch (error) {
@@ -198,7 +201,7 @@ class LealConexion {
             const body = {
                 id_externo: "0",
                 criterio,
-                totalAcum,
+                totalAcum: 0,
                 puntosAcum,
                 nota,
                 transaccion,
@@ -221,6 +224,7 @@ class LealConexion {
                 console.log("codigo: " + data.code)
                 console.log("Fuente error: ", data)
                 this.listaOutpotFall.push(data)
+                return data;
                 throw new Error("Error desconocido");
             }
         } catch (error) {
@@ -258,7 +262,8 @@ class LealConexion {
                 console.log("codigo: " + data.code)
                 console.log("Fuente error: ", data)
                 this.listaOutpotFall.push(data)
-                throw new Error("Error desconocido")
+                return data
+                //throw new Error("Error desconocido")
             }
         } catch (error) {
             console.log(error);
@@ -316,6 +321,7 @@ class LealConexion {
                 console.log("codigo: " + data.code)
                 console.log("Fuente error: ", data)
                 this.listaOutpotFall.push(data)
+                return data
                 throw new Error("Error desconocido")
             }
 
@@ -324,6 +330,42 @@ class LealConexion {
             return error;
         }
     }
+    CNF_paises = async () => {
+        try {
+            const url = "https://testapi.puntosleal.com/api/cnf_paises";
+            const token = this.cache.get(this.TokenKey);
+            if(!token){
+                await this.getToken();
+                token = this.cache.get(this.TokenKey);
+            }
+            const response = await api.get(url , {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            const data = await response.data;
+            if (data.code == process.env.SUCCEFUL_PETICION) {                
+                return data;
+            }
+            else if (data.code == process.env.PROBLEM_AUTH) {
+                throw new Error("Error problema de autenticacion");
+            }
+            else if (data.code == process.env.PARAMETRO_FALTANTE) {
+                throw new Error("Error parametro faltante");
+            }
+            else {
+                console.log("codigo: " + data.code)
+                console.log("Fuente error: ", data)
+                this.listaOutpotFall.push(data)
+                throw new Error("Error desconocido");
+            }
+
+        } catch (error) {
+            console.log(error);
+            return error;
+        }
+    }
+
     //hacer despues del metodo getDataMe
     refresh_token = async () => {
         try {
