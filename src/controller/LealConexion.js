@@ -821,7 +821,7 @@ class LealConexion {
                 }
                 return res.status(500).json({
                     message: "Error parametro faltante",
-                    parametros_Faltante: campoF
+                    parametros_Faltante: campoFaltante
                 });
             }
             const data = await this.cargarFactura(criterio, totalAcum, puntosAcum, nota, transaccion);
