@@ -805,7 +805,7 @@ class LealConexion {
             if (!token) {
                 await this.getToken();
             }
-            if (!criterio || !totalAcum || !puntosAcum || !transaccion) {
+            if (!criterio || !totalAcum  || !transaccion) {
                 if (!criterio) {
                     campoFaltante.push("criterio")
                 }
