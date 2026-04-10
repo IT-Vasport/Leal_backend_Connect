@@ -485,6 +485,65 @@ class LealConexion {
         }
     }
 
+    
+    getCiudades = async (codPais = 'SV') => {
+        try {
+            let token = this.cache.get(this.TokenKey);
+            if (!token) {
+                await this.getToken();
+                token = this.cache.get(this.TokenKey);
+            }
+            const url = `/cnf_ciudades/${codPais}`;
+            const response = await api.get(url, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            const data = await response.data;
+            if (data.code == process.env.SUCCEFUL_PETICION) {
+                console.log("[getCiudades] Éxito:", data);
+                return data;
+            } else if (data.code == process.env.PROBLEM_AUTH) {
+                this.listaOutpotFall.push(data);
+                throw new Error("Error problema de autenticacion");
+            } else if (data.code == process.env.PARAMETRO_FALTANTE) {
+                this.listaOutpotFall.push(data);
+                throw new Error("Error parametro faltante");
+            } else {
+                console.log("codigo: " + data.code);
+                console.log("Fuente error: ", data);
+                this.listaOutpotFall.push(data);
+                throw new Error("Error desconocido");
+            }
+        } catch (error) {
+            console.log(error);
+            return error;
+        }
+    }
+    L_getCiudades = async (req, res) => {
+        try {
+            const codPais = req.params.codPais || 'SV';
+            const data = await this.getCiudades(codPais);
+            if (!data) {
+                return res.status(500).json({ message: "Error al obtener ciudades" });
+            }
+            if (data.code && data.code != process.env.SUCCEFUL_PETICION) {
+                return res.status(200).json({ code: data.code, message: data.message });
+            }
+            console.log("[L_getCiudades] Éxito:", data);
+            return res.status(200).json({
+                message: "Ciudades obtenidas con exito",
+                data: data
+            });
+        } catch (error) {
+            console.log(error);
+            return res.status(500).json({
+                message: "Error al obtener ciudades",
+                error: error
+            });
+        }
+    }
+
     //hacer despues del metodo getDataMe
     refresh_token = async () => {
         try {
