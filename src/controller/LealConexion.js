@@ -270,7 +270,16 @@ class LealConexion {
             return error;
         }
     }
-    cargarFactura = async (criterio, totalAcum, nota, transaccion) => {
+    /**
+     * 
+     * @param {El dui del Cliente} criterio 
+     * @param {los puntos para que se haga los calculos} totalAcum 
+     * @param {los puntos ya calculado} puntosAcum 
+     * @param {algun comentario que se quiera dejar en la factura} nota 
+     * @param {la fatura con los items} transaccion 
+     * @returns 
+     */
+    cargarFactura = async (criterio, totalAcum,puntosAcum, nota, transaccion) => {
         try {
             let token = this.cache.get(this.TokenKey);
             if (!token) {
@@ -284,13 +293,37 @@ class LealConexion {
                 return
             }
             const url = "/usu_historial_puntos/cargar_factura/" + DataOfMe.user.id_comercio
+            /**
+             * Si se decteta que no se agregaron puntos Acumulados entonces se enviara para que se calcules los puntos por leal
+             * En caso que si dectetes lo puntos entonces se enviara
+             */
+            /*
+            if(!puntosAcum){
+                const body = {
+                    id_externo: "0",
+                    criterio,
+                    totalAcum,
+                    nota,
+                    transaccion,
+                }
+            }else {
+                const body = {
+                    id_externo: "0",
+                    criterio,
+                    totalAcum,
+                    puntosAcum,
+                    nota,
+                    transaccion,
+                }    
+            }*/
             const body = {
-                id_externo: "0",
-                criterio,
-                totalAcum,
-                nota,
-                transaccion,
-            }
+                    id_externo: "0",
+                    criterio,
+                    totalAcum,
+                    puntosAcum,
+                    nota,
+                    transaccion,
+                }
             const response = await api.post(url, body, {
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -858,7 +891,7 @@ class LealConexion {
 
     L_cargarFactura = async (req, res) => {
         try {
-            const { criterio, totalAcum, nota, transaccion } = req.body;
+            const { criterio, totalAcum,puntosAcum, nota, transaccion } = req.body;
             const token = this.cache.get(this.TokenKey);
             const campoFaltante = []
             if (!token) {
@@ -871,6 +904,9 @@ class LealConexion {
                 if (!totalAcum) {
                     campoFaltante.push("totalAcum")
                 }
+                if(!puntosAcum){
+                    campoFaltante.push("puntosAcum")
+                }
                 if (!transaccion) {
                     campoFaltante.push("transaccion")
                 }
@@ -879,7 +915,7 @@ class LealConexion {
                     parametros_Faltante: campoFaltante
                 });
             }
-            const data = await this.cargarFactura(criterio, totalAcum, nota, transaccion);
+            const data = await this.cargarFactura(criterio, totalAcum,puntosAcum, nota, transaccion);
             if (!data) {
                 return res.status(500).json({
                     message: "Error al cargar la factura",
@@ -962,8 +998,8 @@ class LealConexion {
             "url": "/leal/cargarFactura",
             "ejemplo": {
                 "criterio": "123456789",
-                "totalAcum": 10000,
-                "puntosAcum": 1000,
+                "totalAcum": 10000,//puntos sin calcular
+                "puntosAcum": 1000,//puntos ya recalculados
                 "nota": "Trasaccion prueba con backend",
                 "transaccion": {
                     "clave": "FDV-1240",
