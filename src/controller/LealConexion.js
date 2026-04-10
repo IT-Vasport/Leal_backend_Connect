@@ -1077,6 +1077,14 @@ class LealConexion {
         })
     }
 
+    /**
+     * URL:  /armarFactura
+     *  [Transaction No_] = '190226' AND [Store No_] = 'B001' AND [POS Terminal No_] = 'POS001'
+     * Queda Pendiente:
+     * * Conversion de puntos.
+     * * ver si se compartira el codigo interno de item y/o factura 
+     */
+    
 
 }
 
