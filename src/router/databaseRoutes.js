@@ -4,7 +4,7 @@ const databaseController = require('../controllers/databaseController');
 const { withConnection } = require('../middleware/dbConnection');*/
 import express from 'express';
 import databaseController from '../controller/databaseController.js';
-//import { withConnection} from '../middleware/dbConnection.js';
+import { withConnection} from '../middleware/dbConnection.js';
 //import { allowAll } from '../middleware/auth.js';
 
 
@@ -23,7 +23,7 @@ router.post('/connect', databaseController.connect);
 router.delete('/disconnect/:connectionName', databaseController.disconnect);
 
 // Todas las rutas debajo requieren un parámetro connectionName
-//router.use('/:connectionName', withConnection());
+router.use('/:connectionName', withConnection());
 
 // Consultas SQL
 router.post('/:connectionName/query', databaseController.query);

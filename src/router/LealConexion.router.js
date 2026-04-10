@@ -18,4 +18,7 @@ router.get("/EjemploredimirPuntos", LealConexion.EjemploredimirPuntos)
 router.get("/EjemploGetUsuario", LealConexion.EjemploGetUsuario)
 router.get("/EjemploPremioHomologado", LealConexion.EjemploPremioHomologado)
 
+//
+router.post("/CargarDatosParaFactura", LealConexion.CargarDatosParaFactura)
+
 export default router;
