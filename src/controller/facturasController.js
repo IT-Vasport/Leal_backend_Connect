@@ -271,7 +271,7 @@ class FacturasController {
       }
 
       const sql_Transation =
-        "SELECT th.[Store No_], th.[POS Terminal No_], th.[Transaction No_], ABS(th.[Gross Amount]) as subTotal, tt.Description, th.[Staff ID] as codVendedor FROM dbo.[FB$LSC Transaction Header$5ecfc871-5d82-43f1-9c54-59685e82318d] as th INNER JOIN dbo.[FB$LSC Trans_ Payment Entry$5ecfc871-5d82-43f1-9c54-59685e82318d] as p ON th.[Transaction No_] = p.[Transaction No_] AND th.[Store No_] = p.[Store No_] AND th.[POS Terminal No_] = p.[POS Terminal No_] inner JOIN dbo.[FB$LSC Tender Type$5ecfc871-5d82-43f1-9c54-59685e82318d] tt ON p.[Tender Type] = tt.Code and p.[Store No_] = tt.[Store No_] WHERE th.[Transaction No_] = ? AND th.[Store No_] = ? AND th.[POS Terminal No_] = ? ORDER BY th.[Date] DESC;";
+        "SELECT 	th.[Store No_], th.[POS Terminal No_], th.[Transaction No_], th.[Gross Amount] as subTotal, tt.Description,	th.[Staff ID] as codVendedor FROM	dbo.[FB$LSC Transaction Header$5ecfc871-5d82-43f1-9c54-59685e82318d] as th INNER JOIN dbo.[FB$LSC Trans_ Payment Entry$5ecfc871-5d82-43f1-9c54-59685e82318d] as p ON 	th.[Transaction No_] = p.[Transaction No_]	AND th.[Store No_] = p.[Store No_]	AND th.[POS Terminal No_] = p.[POS Terminal No_] inner JOIN dbo.[FB$LSC Tender Type$5ecfc871-5d82-43f1-9c54-59685e82318d] tt ON	p.[Tender Type] = tt.Code	and p.[Store No_] = tt.[Store No_] WHERE	th.[Transaction No_] = ? AND th.[Store No_] = ?	AND th.[POS Terminal No_] = ? GROUP BY	th.[Store No_],	th.[POS Terminal No_],	th.[Transaction No_],	th.[Gross Amount],	tt.Description,	th.[Staff ID];";
       const TransactionInformatio = await ConexionBDSala.query(sql_Transation, {
         type: QueryTypes.SELECT,
         replacements: [Transaction_No_, Store_No_, POS_Terminal_No_],
