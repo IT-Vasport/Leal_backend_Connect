@@ -1,7 +1,5 @@
 import api from "../api.js";
 import authController from "./authController.js";
-import { Conexiones2 } from "../utilities/conectionInteligent.js";
-import { QueryTypes } from "sequelize";
 /**
  * login -> me -> buscarUsuario -> cargarFactura -> premios homologados -> redimirPuntos
  */
@@ -18,48 +16,6 @@ class LealConexion {
     }
     getDataMe = async () => {
         return this.auth.getDataMe();
-    }
-    getSucursales = async () => {
-        try {
-            let token = this.cache.get(this.TokenKey);
-            if (!token) {
-                await this.getToken();
-                token = this.cache.get(this.TokenKey);
-            }
-
-            const DataOfMe = await this.getDataMe()
-
-            if (!DataOfMe) {
-                console.log("no se pudo extablecer conexion con leal")
-                return
-            }
-            //console.log(DataOfMe)
-            const response = await api.get('/com_sucursales/sucursales_comercio/' + DataOfMe.user.id_comercio, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            })
-            const data = await response.data;
-            if (data.code == process.env.SUCCEFUL_PETICION) {
-                return data;
-            } else if (data.code == process.env.PROBLEM_AUTH) {
-                this.listaOutpotFall.push(data)
-                throw new Error("Error problema de autenticacion");
-
-            } else if (data.code == process.env.PARAMETRO_FALTANTE) {
-                this.listaOutpotFall.push(data)
-                throw new Error("Error parametro faltante");
-
-            } else {
-                console.log("codigo: " + data.code)
-                this.listaOutpotFall.push(data)
-                return data
-            }
-
-        } catch (error) {
-            console.log(error);
-            return error;
-        }
     }
     getTiposDocumento = async () => {
         try {
@@ -220,6 +176,7 @@ class LealConexion {
             /**
              * Si se decteta que no se agregaron puntos Acumulados entonces se enviara para que se calcules los puntos por leal
              * En caso que si dectetes lo puntos entonces se enviara
+             *  los puntos los calculara leal 
              */
             /*
             if(!puntosAcum){
@@ -373,98 +330,6 @@ class LealConexion {
             return error;
         }
     }
-    CNF_paises = async () => {
-        try {
-            const url = "https://testapi.puntosleal.com/api/cnf_paises";
-            const token = this.cache.get(this.TokenKey);
-            if (!token) {
-                await this.getToken();
-                token = this.cache.get(this.TokenKey);
-            }
-            const response = await api.get(url, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            })
-            const data = await response.data;
-            if (data.code == process.env.SUCCEFUL_PETICION) {
-                return data;
-            }
-            else if (data.code == process.env.PROBLEM_AUTH) {
-                throw new Error("Error problema de autenticacion");
-            }
-            else if (data.code == process.env.PARAMETRO_FALTANTE) {
-                throw new Error("Error parametro faltante");
-            }
-            else {
-                console.log("codigo: " + data.code)
-                console.log("Fuente error: ", data)
-                this.listaOutpotFall.push(data)
-                throw new Error("Error desconocido");
-            }
-
-        } catch (error) {
-            console.log(error);
-            return error;
-        }
-    }
-    getCiudades = async (codPais = 'SV') => {
-        try {
-            let token = this.cache.get(this.TokenKey);
-            if (!token) {
-                await this.getToken();
-                token = this.cache.get(this.TokenKey);
-            }
-            const url = `/cnf_ciudades/${codPais}`;
-            const response = await api.get(url, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-            const data = await response.data;
-            if (data.code == process.env.SUCCEFUL_PETICION) {
-                console.log("[getCiudades] Éxito:", data);
-                return data;
-            } else if (data.code == process.env.PROBLEM_AUTH) {
-                this.listaOutpotFall.push(data);
-                throw new Error("Error problema de autenticacion");
-            } else if (data.code == process.env.PARAMETRO_FALTANTE) {
-                this.listaOutpotFall.push(data);
-                throw new Error("Error parametro faltante");
-            } else {
-                console.log("codigo: " + data.code);
-                console.log("Fuente error: ", data);
-                this.listaOutpotFall.push(data);
-                throw new Error("Error desconocido");
-            }
-        } catch (error) {
-            console.log(error);
-            return error;
-        }
-    }
-    L_getCiudades = async (req, res) => {
-        try {
-            const codPais = req.params.codPais || 'SV';
-            const data = await this.getCiudades(codPais);
-            if (!data) {
-                return res.status(500).json({ message: "Error al obtener ciudades" });
-            }
-            if (data.code && data.code != process.env.SUCCEFUL_PETICION) {
-                return res.status(200).json({ code: data.code, message: data.message });
-            }
-            console.log("[L_getCiudades] Éxito:", data);
-            return res.status(200).json({
-                message: "Ciudades obtenidas con exito",
-                data: data
-            });
-        } catch (error) {
-            console.log(error);
-            return res.status(500).json({
-                message: "Error al obtener ciudades",
-                error: error
-            });
-        }
-    }
 
     //hacer despues del metodo getDataMe
     refresh_token = async () => {
@@ -499,27 +364,6 @@ class LealConexion {
         return this.auth.L_getDataMeResponse(req, res);
     }
 
-    L_getSucursales = async (req, res) => {
-        try {
-            const token = this.cache.get(this.TokenKey);
-            if (!token) {
-                await this.getToken();
-            }
-
-            const data = await this.getSucursales();
-
-            return res.status(200).json({
-                message: "Sucursales obtenidas con exito",
-                data: data
-            });
-        } catch (error) {
-            console.log(error)
-            return res.status(500).json({
-                message: "Error al obtener los datos",
-                error: error
-            });
-        }
-    }
     L_getTiposDocumento = async (req, res) => {
         try {
             const token = this.cache.get(this.TokenKey);
@@ -670,6 +514,7 @@ class LealConexion {
     }
 
     L_registrarCliente = async (req, res) => {
+        
         try {
             const token = this.cache.get(this.TokenKey);
             if (!token) {
@@ -738,179 +583,6 @@ class LealConexion {
             return res.status(500).json({
                 message: "Error al registrar el cliente",
                 error: error
-            })
-        }
-    }
-
-    L_cargarFactura = async (req, res) => {
-        try {
-            const { criterio, totalAcum, puntosAcum, nota, transaccion } = req.body;
-            const token = this.cache.get(this.TokenKey);
-            const campoFaltante = []
-            if (!token) {
-                await this.getToken();
-            }
-            if (!criterio || !totalAcum || !transaccion) {
-                if (!criterio) {
-                    campoFaltante.push("criterio")
-                }
-                if (!totalAcum) {
-                    campoFaltante.push("totalAcum")
-                }
-                if (!puntosAcum) {
-                    campoFaltante.push("puntosAcum")
-                }
-                if (!transaccion) {
-                    campoFaltante.push("transaccion")
-                }
-                return res.status(500).json({
-                    message: "Error parametro faltante",
-                    parametros_Faltante: campoFaltante
-                });
-            }
-            const data = await this.cargarFactura(criterio, totalAcum, puntosAcum, nota, transaccion);
-            if (!data) {
-                return res.status(500).json({
-                    message: "Error al cargar la factura",
-                });
-            }
-            if (data.code && data.code != process.env.SUCCEFUL_PETICION) {
-                console.log("data: " + data)
-                return res.status(200).json({
-                    code: data.code,
-                    message: data.message
-                });
-            }
-            return res.status(200).json({
-                message: "Factura cargada con exito",
-                data: data
-            });
-        } catch (error) {
-            console.log(error)
-            return res.status(500).json({
-                message: "Error al cargar la factura",
-                error: error
-            })
-        }
-    }
-
-    L_redimirPuntos = async (req, res) => {
-        try {
-            const { factura, id_premio, valor, uid } = req.body;
-            const token = this.cache.get(this.TokenKey);
-            const camposFaltante = []
-            if (!token) {
-                await this.getToken();
-            }
-            if (!factura || !id_premio || !valor || !uid) {
-                if (!factura) {
-                    camposFaltante.push("factura")
-                }
-                if (!id_premio) {
-                    camposFaltante.push("id_premio")
-                }
-                if (!valor) {
-                    camposFaltante.push("valor")
-                }
-                if (!uid) {
-                    camposFaltante.push("uid")
-                }
-                return res.status(500).json({
-                    message: "Error parametro faltante",
-                    parametros_Faltante: camposFaltante
-                });
-            }
-            const data = await this.redimirPuntos(factura, id_premio, valor, uid);
-            if (!data) {
-                return res.status(500).json({
-                    message: "Error al redimir los puntos",
-                });
-            }
-            if (data.code && data.code != process.env.SUCCEFUL_PETICION) {
-                console.log("data: " + data)
-                return res.status(200).json({
-                    code: data.code,
-                    message: data.message
-                });
-            }
-            return res.status(200).json({
-                message: "Puntos redimidos con exito",
-                data: data
-            });
-        } catch (error) {
-            console.log(error)
-            return res.status(500).json({
-                message: "Error al redimir los puntos",
-                error: error
-            })
-        }
-    }
-    /**
-     * URL:  /armarFactura
-     *  [Transaction No_] = '190226' AND [Store No_] = 'B001' AND [POS Terminal No_] = 'POS001'
-     * Queda Pendiente:
-     * * Conversion de puntos.
-     * * ver si se compartira el codigo interno de item y/o factura 
-     */
-    CargarDatosParaFactura = async (req, res) => {
-        try {
-            const { Transaction_No_, Store_No_, POS_Terminal_No_, usuario } = req.body;
-            if (!Transaction_No_ || !Store_No_ || !POS_Terminal_No_) {
-                let Lista = []
-                if (!Transaction_No_) Lista.push("Transaction_No_")
-                if (!Store_No_) Lista.push("Store_No_")
-                if (!POS_Terminal_No_) Lista.push("POS_Terminal_No_")
-
-                return res.status(500).json({
-                    message: "Error parametro faltante",
-                    parametros_Faltante: Lista
-                });
-            }
-
-            const ConexionBDSala = await Conexiones2(req, usuario != null ? usuario.toUpperCase() : "GABRIEL.AGUIRRE", Store_No_);
-            if (!ConexionBDSala) {
-                return res.status(500).json({
-                    message: "Error al conectarse con la sala contate al soporte"
-                })
-            }
-            const sql_Transation = "SELECT th.[Store No_], th.[POS Terminal No_], th.[Transaction No_], ABS(th.[Gross Amount]) as subTotal, tt.Description, th.[Staff ID] as codVendedor FROM dbo.[FB$LSC Transaction Header$5ecfc871-5d82-43f1-9c54-59685e82318d] as th INNER JOIN dbo.[FB$LSC Trans_ Payment Entry$5ecfc871-5d82-43f1-9c54-59685e82318d] as p ON th.[Transaction No_] = p.[Transaction No_] AND th.[Store No_] = p.[Store No_] AND th.[POS Terminal No_] = p.[POS Terminal No_] inner JOIN dbo.[FB$LSC Tender Type$5ecfc871-5d82-43f1-9c54-59685e82318d] tt ON p.[Tender Type] = tt.Code and p.[Store No_] = tt.[Store No_] WHERE th.[Transaction No_] = ? AND th.[Store No_] = ? AND th.[POS Terminal No_] = ? ORDER BY th.[Date] DESC;";
-            const TransactionInformatio = await ConexionBDSala.query(sql_Transation, {
-                type: QueryTypes.SELECT,
-                replacements: [Transaction_No_, Store_No_, POS_Terminal_No_],
-                logging: console.log
-            })
-
-            const sql_Items = "SELECT se.[Item No_], i.Description ,se.Price, ABS(se.Quantity) as cantidad , ABS(se.[Net Price]) as precioNeto, ABS(se.[Total Rounded Amt_]) as subTotal FROM dbo.[FB$LSC Trans_ Sales Entry$5ecfc871-5d82-43f1-9c54-59685e82318d] as se INNER JOIN dbo.[FB$Item$437dbf0e-84ff-417a-965d-ed2bb9650972] as i ON se.[Item No_] = i.No_ WHERE se.[Transaction No_] = ? AND se.[Store No_] = ? AND se.[POS Terminal No_] = ?; "
-            const itemsInformation = await ConexionBDSala.query(sql_Items, {
-                type: QueryTypes.SELECT,
-                replacements: [Transaction_No_, Store_No_, POS_Terminal_No_],
-                logging: console.log
-            })
-            
-            const iva = await  itemsInformation.forEach(element => {
-                
-                element.impuestoUnidad =(element.Price - element.precioNeto)
-                element.tipoImpuesto = `iva ${Math.round((element.impuestoUnidad)/ element.precioNeto *100)}%`
-                return element
-            });
-
-
-            return res.status(200).json({
-                message: "informacion Obenida con exito",
-                data: {
-                    datosFactura: TransactionInformatio,
-                    itemsInformation
-                },
-
-            })
-            
-            //res.redirect("https://externo.farmacialabuena.com/api-buena-movil")
-
-        } catch (err) {
-            console.log(err)
-            return res.status(500).json({
-                message: "Error al obtener la informacion",
-                error: err
             })
         }
     }
